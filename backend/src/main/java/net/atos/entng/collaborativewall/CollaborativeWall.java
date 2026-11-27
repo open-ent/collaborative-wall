@@ -27,6 +27,7 @@ import io.vertx.core.json.JsonObject;
 import net.atos.entng.collaborativewall.controllers.CollaborativeWallController;
 import net.atos.entng.collaborativewall.controllers.WallWebSocketController;
 import net.atos.entng.collaborativewall.events.CollaborativeWallSearchingEvents;
+import net.atos.entng.collaborativewall.events.RealTimeStatus;
 import net.atos.entng.collaborativewall.explorer.WallExplorerPlugin;
 import net.atos.entng.collaborativewall.service.*;
 import net.atos.entng.collaborativewall.service.impl.CollaborativeWallMetricsRecorderFactory;
@@ -137,12 +138,13 @@ public class CollaborativeWall extends BaseServer {
                                         .onSuccess(e -> {
                                             log.info("Real time server started");
                                             collaborativeWallRTService.subscribeToStatusChanges(newStatus -> {
-                                                switch (newStatus) {
-                                                    case ERROR:
-                                                    case STOPPED:
-                                                        log.warn("Real-time server is in state " + collaborativeWallRTService.getStatus() + ". Restarting....");
-                                                        collaborativeWallRTService.start(metricsRecorder);
-                                                        break;
+                                                // Pas de « switch » sur l'énumération : il génère la classe synthétique
+                                                // CollaborativeWall$1, chargée seulement au premier changement d'état, donc
+                                                // à l'arrêt du module. Un rafraîchissement à chaud a alors déjà remplacé le
+                                                // jar : NoClassDefFoundError, échec et retour arrière (constaté en dev et en prod).
+                                                if (RealTimeStatus.ERROR.equals(newStatus) || RealTimeStatus.STOPPED.equals(newStatus)) {
+                                                    log.warn("Real-time server is in state " + collaborativeWallRTService.getStatus() + ". Restarting....");
+                                                    collaborativeWallRTService.start(metricsRecorder);
                                                 }
                                             });
                                         })
