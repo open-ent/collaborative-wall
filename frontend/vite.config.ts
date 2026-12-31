@@ -149,6 +149,8 @@ export default ({ mode }: { mode: string }) => {
             name: 'OpenEntCollaborativeWallEmbed',
             formats: ['es'],
             fileName: () => 'collaborativewall.js',
+            // Le tableau de bord charge « public/embed/style.css » (sans cette ligne : « collaborative-wall.css », 404).
+            cssFileName: 'style',
           },
           rollupOptions: {
             output: {
@@ -158,20 +160,20 @@ export default ({ mode }: { mode: string }) => {
           },
         }
       : {
-      outDir: './dist',
-      emptyOutDir: true,
-      reportCompressedSize: true,
-      commonjsOptions: {
-        transformMixedEsModules: true,
-      },
-      assetsDir: 'public',
-      chunkSizeWarningLimit: 5000,
-      rollupOptions: {
-        output: {
-          inlineDynamicImports: true,
+          outDir: './dist',
+          emptyOutDir: true,
+          reportCompressedSize: true,
+          commonjsOptions: {
+            transformMixedEsModules: true,
+          },
+          assetsDir: 'public',
+          chunkSizeWarningLimit: 5000,
+          rollupOptions: {
+            output: {
+              inlineDynamicImports: true,
+            },
+          },
         },
-      },
-    },
 
     test: {
       watch: false,
